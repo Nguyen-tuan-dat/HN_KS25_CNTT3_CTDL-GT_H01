@@ -46,17 +46,45 @@ class LichNhan:
         Không có thì trả False, không ghi gì.
         Mục 4.4: huỷ thành công thì xoá hết các thao tác đang chờ làm lại."""
         # HOAN_THIEN
-        local = self._lich_su.ap
+        if ma_don_giat not in self.ds_nhan:
+            return False
+        vi_tri = self.ds_nhan.index(ma_don_giat)
+        self.ds_nhan.pop(vi_tri)
+        self._lich_su.push(("huy", ma_don_giat, vi_tri))
+        self._lam_lai.clear()
+        return True
 
     def hoan_tac(self):
         """Bỏ thao tác gần nhất, đưa danh sách về trạng thái trước thao tác đó, trả về mã đơn giặt.
         Không có thao tác nào thì trả None.
         Mục 4.4: đẩy bộ thao tác vừa bỏ vào _lam_lai."""
         # HOAN_THIEN
-        pass
+        if self._lich_su.is_empty():
+            return None
+        thao_tac = self._lich_su.pop()
+        loai = thao_tac[0]
+        ma_don_giat = thao_tac[1]
+        if loai == "dat":
+            self.ds_nhan.pop()
+        elif loai == "huy":
+            vi_tri = thao_tac[2]
+            self.ds_nhan.insert(vi_tri, ma_don_giat)
+        self._lam_lai.push(thao_tac)
+        return ma_don_giat
 
     def lam_lai(self):
         """Mục 4.4. Làm lại thao tác ở đỉnh _lam_lai trực tiếp trên ds_nhan (không gọi dat_nhan, huy_nhan),
         đẩy chính bộ đó vào _lich_su một lần, trả về mã đơn giặt. _lam_lai rỗng thì trả None."""
         # HOAN_THIEN
-        pass
+        if self._lam_lai.is_empty():
+            return None
+        thao_tac = self._lam_lai.pop()
+        loai = thao_tac[0]
+        ma_don_giat = thao_tac[1]
+        if loai == "dat":
+            self.ds_nhan.append(ma_don_giat)
+        elif loai == "huy":
+            vi_tri = thao_tac[2]
+            self.ds_nhan.pop(vi_tri)
+        self._lich_su.push(thao_tac)
+        return ma_don_giat
